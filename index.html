@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="重訓日誌">
+<meta name="theme-color" content="#5856d6">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<title>重訓日誌 · GymLog</title>
+<style>
+  :root {
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --text: #1c1c1e;
+    --sub: #8e8e93;
+    --accent: #5856d6;
+    --accent-soft: rgba(88, 86, 214, 0.12);
+    --orange: #ff9500;
+    --danger: #ff3b30;
+    --success: #34c759;
+    --border: #e5e5ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --card: #1c1c1e;
+      --text: #ffffff;
+      --sub: #98989d;
+      --accent: #7d7aff;
+      --accent-soft: rgba(125, 122, 255, 0.18);
+      --border: #2c2c2e;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+    overscroll-behavior-y: none;
+  }
+  body {
+    display: flex;
+    justify-content: center;
+  }
+  .app-shell {
+    width: 100%;
+    max-width: 480px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: var(--bg);
+  }
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: calc(env(safe-area-inset-top, 12px) + 8px) 16px calc(env(safe-area-inset-bottom, 16px) + 88px);
+  }
+  header {
+    padding: 8px 2px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+  .header-btn {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: none;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--sub); margin-bottom: 10px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .field-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px;
+  }
+  .field-row:last-child { border-bottom: none; }
+  input, select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 15px;
+    font-family: inherit;
+  }
+  input[type="text"] { width: 100%; }
+  input[type="number"] { text-align: center; }
+  .set-header, .set-row {
+    display: grid;
+    grid-template-columns: 36px 1fr 1fr 66px 28px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .set-header { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 6px; }
+  .set-row input { width: 100%; }
+  .vol-num { text-align: right; font-size: 14px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .del-btn {
+    background: none; border: none; color: var(--sub); font-size: 18px; cursor: pointer; padding: 0;
+  }
+  .del-btn:active { color: var(--danger); }
+  .btn-primary {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .btn-secondary {
+    width: 100%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: none;
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .btn-danger {
+    width: 100%;
+    background: rgba(255, 59, 48, 0.12);
+    color: var(--danger);
+    border: none;
+    border-radius: 12px;
+    padding: 11px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  /* Calendar */
+  .cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .cal-nav button {
+    background: var(--accent-soft); color: var(--accent); border: none;
+    width: 34px; height: 34px; border-radius: 50%; font-size: 18px; font-weight: 700; cursor: pointer;
+  }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-weekday { font-size: 12px; color: var(--sub); font-weight: 600; padding-bottom: 6px; }
+  .cal-cell {
+    height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; border-radius: 12px; gap: 3px;
+  }
+  .cal-day-num {
+    width: 32px; height: 32px; line-height: 32px; border-radius: 50%; font-size: 14px;
+  }
+  .cal-cell.today .cal-day-num { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .cal-cell.selected .cal-day-num { background: var(--accent); color: #fff; font-weight: 700; }
+  .cal-dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+  .cal-cell.has-workout .cal-dot { background: var(--orange); }
+  .cal-cell.selected.has-workout .cal-dot { background: var(--accent); }
+  /* Stats */
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat-box { background: var(--card); border-radius: 14px; padding: 12px 8px; text-align: center; }
+  .stat-label { font-size: 11px; color: var(--sub); margin-bottom: 4px; }
+  .stat-val { font-size: 16px; font-weight: 700; color: var(--accent); }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px;
+    border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+  }
+  .set-line {
+    display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .set-line:last-child { border-bottom: none; }
+  .action-links { display: flex; gap: 10px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .link-btn {
+    background: none; border: none; font-size: 13px; font-weight: 600; cursor: pointer; padding: 4px 0;
+  }
+  /* Segmented Control */
+  .seg {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    background: var(--border); padding: 3px; border-radius: 10px; margin-bottom: 14px;
+  }
+  .seg button {
+    border: none; background: transparent; color: var(--text); font-size: 13px;
+    font-weight: 600; padding: 7px 0; border-radius: 8px; cursor: pointer;
+  }
+  .seg button.active { background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  /* Chart */
+  .chart-wrap { width: 100%; overflow: hidden; }
+  svg.chart { width: 100%; height: 220px; display: block; }
+  /* Tab Bar */
+  .tab-bar {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    padding: 8px 0 calc(env(safe-area-inset-bottom, 12px) + 6px);
+    z-index: 20;
+  }
+  .tab-btn {
+    border: none; background: none; color: var(--sub);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .tab-btn.active { color: var(--accent); }
+  .tab-icon { font-size: 20px; line-height: 1.1; }
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    display: none; align-items: flex-end; justify-content: center; z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    width: 100%; max-width: 480px; background: var(--bg);
+    border-radius: 22px 22px 0 0; padding: 20px 16px calc(env(safe-area-inset-bottom, 20px) + 16px);
+  }
+  .toast {
+    position: fixed; top: calc(env(safe-area-inset-top, 12px) + 12px); left: 50%; transform: translateX(-50%);
+    background: rgba(28, 28, 30, 0.92); color: #fff; padding: 10px 18px;
+    border-radius: 999px; font-size: 13px; font-weight: 600; opacity: 0;
+    pointer-events: none; transition: opacity 0.25s; z-index: 99; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+  .empty { text-align: center; color: var(--sub); padding: 30px 12px; font-size: 14px; }
+  .edit-banner {
+    background: var(--accent-soft); color: var(--accent);
+    padding: 10px 14px; border-radius: 12px; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600;
+  }
+  /* Muscle Map */
+  .date-range-row {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; margin-bottom: 10px;
+  }
+  .date-range-row input[type="date"] {
+    width: 100%; font-size: 13px; padding: 6px 8px;
+  }
+  .quick-chips {
+    display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .chip-btn {
+    background: var(--bg); color: var(--sub); border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .chip-btn.active {
+    background: var(--accent-soft); color: var(--accent); border-color: var(--accent);
+  }
+  .metric-toggle {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    background: var(--border); padding: 3px; border-radius: 9px; width: 138px;
+  }
+  .metric-toggle button {
+    border: none; background: transparent; color: var(--text); font-size: 12px;
+    font-weight: 600; padding: 4px 0; border-radius: 7px; cursor: pointer;
+  }
+  .metric-toggle button.active { background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+  .muscle-figures {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 8px;
+  }
+  .muscle-figure-box { text-align: center; }
+  .muscle-figure-label { font-size: 12px; font-weight: 600; color: var(--sub); margin-top: 2px; }
+  .muscle-svg { width: 100%; max-width: 155px; height: auto; display: inline-block; }
+  .muscle-part {
+    cursor: pointer; transition: opacity 0.2s, stroke 0.2s;
+    stroke: var(--card); stroke-width: 1.8; stroke-linejoin: round;
+  }
+  .muscle-part.active-part { stroke: var(--text); stroke-width: 2.6; }
+  .muscle-legend {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: 11px; color: var(--sub); margin-bottom: 12px;
+  }
+  .legend-dot {
+    display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 3px; vertical-align: middle;
+  }
+  .muscle-bar-row {
+    padding: 6px 8px; border-radius: 10px; margin-bottom: 6px; cursor: pointer;
+    background: var(--bg);
+  }
+  .muscle-bar-row.selected-row { outline: 1.5px solid var(--accent); }
+  .muscle-bar-track {
+    width: 100%; height: 7px; border-radius: 999px; background: var(--border); overflow: hidden; margin-top: 5px;
+  }
+  .muscle-bar-fill { height: 100%; border-radius: 999px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="toast" class="toast"></div>
+  <div id="app-content" class="scroll-area"></div>
+  <nav class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('log')" id="tab-log">
+      <span class="tab-icon">＋</span><span>紀錄</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('calendar')" id="tab-calendar">
+      <span class="tab-icon">📅</span><span>日曆</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('progress')" id="tab-progress">
+      <span class="tab-icon">📈</span><span>趨勢</span>
+    </button>
+  </nav>
+</div>
+
+<!-- 設定與備份視窗 -->
+<div id="settings-modal" class="modal-backdrop" onclick="if(event.target===this) closeSettings()">
+  <div class="modal-sheet">
+    <div class="row" style="margin-bottom: 14px">
+      <strong style="font-size: 18px">資料管理與備份</strong>
+      <button class="header-btn" onclick="closeSettings()">關閉</button>
+    </div>
+    <div class="card">
+      <div class="card-title">離線狀態</div>
+      <div id="sw-status" style="font-size: 14px; color: var(--sub)">檢查中...</div>
+    </div>
+    <div class="card">
+      <div class="card-title">資料備份與還原（JSON）</div>
+      <button class="btn-secondary" onclick="exportBackup()">匯出所有訓練紀錄（備份檔）</button>
+      <button class="btn-secondary" style="margin-top:8px" onclick="document.getElementById('import-file').click()">匯入備份檔還原</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)">
+    </div>
+    <div class="card">
+      <div class="card-title">測試與重置</div>
+      <button class="btn-secondary" onclick="loadSampleData(); closeSettings();">載入範例訓練資料</button>
+      <button class="btn-danger" onclick="clearSampleData()">一鍵只刪除範例資料（保留我的紀錄）</button>
+      <button class="btn-danger" onclick="clearAllData()">清除所有訓練紀錄</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'gymlog_pwa_records_v1';
+const INIT_KEY = 'gymlog_pwa_initialized_v1';
+const PRESETS = [
+  { name: '深蹲', category: '腿部' },
+  { name: '硬舉', category: '腿部' },
+  { name: '羅馬尼亞硬舉', category: '腿部' },
+  { name: '腿推', category: '腿部' },
+  { name: '保加利亞分腿蹲', category: '腿部' },
+  { name: '槓鈴臥推', category: '胸部' },
+  { name: '史密斯機臥推', category: '胸部' },
+  { name: '啞鈴上斜臥推', category: '胸部' },
+  { name: '輔助引體向上', category: '背部' },
+  { name: '引體向上', category: '背部' },
+  { name: 'V把坐姿划船', category: '背部' },
+  { name: '滑輪下拉', category: '背部' },
+  { name: '肩推', category: '肩部' },
+  { name: '啞鈴側平舉', category: '肩部' },
+  { name: '二頭彎舉', category: '手臂' },
+  { name: '三頭下壓', category: '手臂' }
+];
+
+let state = {
+  tab: 'log',
+  records: loadRecords(),
+  editingId: null,
+  draftDate: todayStr(),
+  draftExercise: '深蹲',
+  customExercise: '',
+  draftNotes: '',
+  draftSets: [
+    { weight: 60, reps: 8 },
+    { weight: 60, reps: 8 },
+    { weight: 60, reps: 8 }
+  ],
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  selectedDate: todayStr(),
+  chartExercise: '深蹲',
+  chartRange: 'all',
+  selectedChartIdx: null,
+  muscleStart: monthStartStr(),
+  muscleEnd: todayStr(),
+  muscleMetric: 'sets',
+  muscleQuick: 'month',
+  selectedMuscle: null
+};
+
+if (state.records.length === 0 && !localStorage.getItem(INIT_KEY)) {
+  loadSampleData(true);
+  localStorage.setItem(INIT_KEY, '1');
+}
+
+// 註冊離線 Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(() => {
+      updateSWStatus(true);
+    }).catch(() => {
+      updateSWStatus(false);
+    });
+  });
+}
+
+function updateSWStatus(ok) {
+  const el = document.getElementById('sw-status');
+  if (!el) return;
+  el.innerHTML = ok
+    ? '<span style="color:var(--success);font-weight:600">● 已啟用離線快取</span>（無網路也能開啟與記錄）'
+    : '本機預覽模式（部署至 HTTPS 網址後自動啟用離線快取）';
+}
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function monthStartStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`;
+}
+function offsetDateStr(daysAgo) {
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function loadRecords() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+function saveRecords() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function recordVolume(r) {
+  return r.sets.reduce((s, x) => s + (Number(x.weight) || 0) * (Number(x.reps) || 0), 0);
+}
+function recordMaxWeight(r) {
+  return Math.max(0, ...r.sets.map(x => Number(x.weight) || 0));
+}
+function fmtNum(n) {
+  return Number(n).toLocaleString('zh-TW', { maximumFractionDigits: 1 });
+}
+
+function openSettings() {
+  document.getElementById('settings-modal').classList.add('open');
+  updateSWStatus(!!(navigator.serviceWorker && navigator.serviceWorker.controller));
+}
+function closeSettings() {
+  document.getElementById('settings-modal').classList.remove('open');
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state.records, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `gymlog-backup-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('已匯出備份檔！');
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) throw new Error();
+      state.records = data;
+      saveRecords();
+      closeSettings();
+      showToast(`已成功還原 ${data.length} 筆紀錄！`);
+      render();
+    } catch {
+      showToast('備份檔格式不正確');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function clearAllData() {
+  if (!confirm('確定要清除所有訓練紀錄嗎？')) return;
+  state.records = [];
+  localStorage.setItem(INIT_KEY, '1');
+  saveRecords();
+  closeSettings();
+  showToast('已清除所有紀錄');
+  render();
+}
+
+function clearSampleData() {
+  const before = state.records.length;
+  state.records = state.records.filter(r => !r.isSample);
+  localStorage.setItem(INIT_KEY, '1');
+  saveRecords();
+  closeSettings();
+  const removed = before - state.records.length;
+  showToast(removed > 0 ? `已一鍵刪除 ${removed} 筆範例資料` : '目前沒有可自動辨識的範例資料，請使用「清除所有訓練紀錄」');
+  render();
+}
+
+function loadSampleData(silent = false) {
+  const samples = [
+    { date: offsetDateStr(28), exercise: '深蹲', category: '腿部', notes: '', sets: [{weight:60,reps:8},{weight:60,reps:8},{weight:60,reps:8}] },
+    { date: offsetDateStr(21), exercise: '深蹲', category: '腿部', notes: '', sets: [{weight:65,reps:8},{weight:65,reps:8},{weight:65,reps:7}] },
+    { date: offsetDateStr(14), exercise: '深蹲', category: '腿部', notes: '', sets: [{weight:65,reps:8},{weight:70,reps:8},{weight:70,reps:8},{weight:70,reps:6}] },
+    { date: offsetDateStr(14), exercise: '腿推', category: '腿部', notes: '', sets: [{weight:100,reps:12},{weight:100,reps:12},{weight:110,reps:10}] },
+    { date: offsetDateStr(7),  exercise: '深蹲', category: '腿部', notes: '', sets: [{weight:70,reps:8},{weight:75,reps:8},{weight:75,reps:8},{weight:75,reps:8}] },
+    { date: offsetDateStr(7),  exercise: '腿推', category: '腿部', notes: '', sets: [{weight:110,reps:12},{weight:110,reps:12},{weight:120,reps:10}] },
+    { date: offsetDateStr(5),  exercise: '史密斯機臥推', category: '胸部', notes: '', sets: [{weight:45,reps:10},{weight:45,reps:10},{weight:50,reps:8}] },
+    { date: offsetDateStr(5),  exercise: 'V把坐姿划船', category: '背部', notes: '', sets: [{weight:50,reps:10},{weight:50,reps:10},{weight:55,reps:8}] },
+    { date: offsetDateStr(2),  exercise: '深蹲', category: '腿部', notes: '狀態不錯', sets: [{weight:75,reps:8},{weight:80,reps:8},{weight:80,reps:8},{weight:80,reps:8}] },
+    { date: offsetDateStr(0),  exercise: '輔助引體向上', category: '背部', notes: '', sets: [{weight:22.5,reps:10},{weight:22.5,reps:10},{weight:22.5,reps:10}] }
+  ];
+  state.records = samples.map((s, i) => ({ id: Date.now() + i, isSample: true, ...s }));
+  localStorage.setItem(INIT_KEY, '1');
+  saveRecords();
+  if (!silent) { showToast('已載入範例資料'); render(); }
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  render();
+}
+
+function startEdit(id) {
+  const rec = state.records.find(r => r.id === id);
+  if (!rec) return;
+  state.editingId = id;
+  state.draftDate = rec.date;
+  state.draftExercise = rec.exercise;
+  state.draftNotes = rec.notes || '';
+  state.draftSets = rec.sets.map(s => ({ weight: s.weight, reps: s.reps }));
+  switchTab('log');
+}
+
+function cancelEdit() {
+  state.editingId = null;
+  state.draftNotes = '';
+  render();
+}
+
+function render() {
+  const el = document.getElementById('app-content');
+  if (state.tab === 'log') el.innerHTML = renderLogView();
+  else if (state.tab === 'calendar') el.innerHTML = renderCalendarView();
+  else el.innerHTML = renderProgressView();
+}
+
+function renderLogView() {
+  const totalVol = state.draftSets.reduce((s, x) => s + (Number(x.weight)||0)*(Number(x.reps)||0), 0);
+  const allNames = [...new Set([...PRESETS.map(p => p.name), ...state.records.map(r => r.exercise)])];
+  const dayRecs = state.records.filter(r => r.date === state.draftDate);
+
+  return `
+    <header>
+      <h1>${state.editingId ? '編輯紀錄' : '記錄訓練'}</h1>
+      <button class="header-btn" onclick="openSettings()">⚙︎ 備份</button>
+    </header>
+
+    ${state.editingId ? `
+      <div class="edit-banner">
+        <span>正在編輯既有紀錄</span>
+        <button class="link-btn" style="color:var(--accent)" onclick="cancelEdit()">取消編輯</button>
+      </div>
+    ` : ''}
+
+    <div class="card">
+      <div class="field-row">
+        <span>訓練日期</span>
+        <input type="date" value="${state.draftDate}" onchange="state.draftDate=this.value;render()">
+      </div>
+      <div class="field-row">
+        <span>訓練動作</span>
+        <select onchange="state.draftExercise=this.value;render()">
+          ${allNames.map(n => `<option value="${n}" ${state.draftExercise===n?'selected':''}>${n}</option>`).join('')}
+          <option value="__custom__" ${state.draftExercise==='__custom__'?'selected':''}>＋ 自訂動作...</option>
+        </select>
+      </div>
+      ${state.draftExercise === '__custom__' ? `
+      <div class="field-row">
+        <span>自訂名稱</span>
+        <input type="text" placeholder="輸入動作名稱" value="${state.customExercise}" oninput="state.customExercise=this.value">
+      </div>` : ''}
+      <div class="field-row">
+        <span>備註</span>
+        <input type="text" placeholder="選填（如組休 90 秒）" value="${state.draftNotes}" oninput="state.draftNotes=this.value">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">組數明細</div>
+      <div class="set-header">
+        <span>組</span><span>重量 (kg)</span><span>次數</span><span style="text-align:right">容量</span><span></span>
+      </div>
+      ${state.draftSets.map((s, idx) => `
+        <div class="set-row">
+          <span style="color:var(--sub);font-weight:600">#${idx+1}</span>
+          <input type="number" inputmode="decimal" step="0.5" value="${s.weight}" oninput="updateDraftSet(${idx},'weight',this.value)">
+          <input type="number" inputmode="numeric" value="${s.reps}" oninput="updateDraftSet(${idx},'reps',this.value)">
+          <span class="vol-num">${fmtNum((Number(s.weight)||0)*(Number(s.reps)||0))}</span>
+          <button class="del-btn" onclick="removeDraftSet(${idx})">×</button>
+        </div>
+      `).join('')}
+      <button class="btn-secondary" onclick="addDraftSet()">＋ 新增一組（沿用上一組）</button>
+      <div class="row" style="margin-top:14px;font-size:14px">
+        <span style="color:var(--sub)">本次總容量</span>
+        <strong style="color:var(--accent)">${fmtNum(totalVol)} kg（共 ${state.draftSets.length} 組）</strong>
+      </div>
+      <button class="btn-primary" onclick="saveWorkout()">${state.editingId ? '更新訓練紀錄' : '儲存訓練紀錄'}</button>
+    </div>
+
+    ${dayRecs.length ? `
+    <div class="card">
+      <div class="card-title">${state.draftDate} 已紀錄動作（${dayRecs.length}）</div>
+      ${dayRecs.map(r => `
+        <div class="set-line">
+          <div>
+            <strong>${r.exercise}</strong>
+            <div style="font-size:12px;color:var(--sub)">${r.sets.length} 組 · 最高 ${fmtNum(recordMaxWeight(r))} kg</div>
+          </div>
+          <div style="text-align:right">
+            <strong style="color:var(--accent)">${fmtNum(recordVolume(r))} kg</strong>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:2px">
+              <button class="link-btn" style="color:var(--accent);font-size:12px" onclick="startEdit(${r.id})">編輯</button>
+              <button class="link-btn" style="color:var(--danger);font-size:12px" onclick="deleteRecord(${r.id})">刪除</button>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+  `;
+}
+
+function updateDraftSet(idx, field, val) {
+  state.draftSets[idx][field] = val;
+  // 即時更新該組容量與總容量，不重繪整頁以免手機鍵盤收起
+  const rows = document.querySelectorAll('.set-row');
+  if (rows[idx]) {
+    const w = Number(state.draftSets[idx].weight) || 0;
+    const r = Number(state.draftSets[idx].reps) || 0;
+    rows[idx].querySelector('.vol-num').textContent = fmtNum(w * r);
+  }
+  const totalVol = state.draftSets.reduce((s, x) => s + (Number(x.weight)||0)*(Number(x.reps)||0), 0);
+  const summaryEl = document.querySelector('.btn-primary').previousElementSibling.querySelector('strong');
+  if (summaryEl) summaryEl.textContent = `${fmtNum(totalVol)} kg（共 ${state.draftSets.length} 組）`;
+}
+function addDraftSet() {
+  const last = state.draftSets[state.draftSets.length - 1] || { weight: 60, reps: 8 };
+  state.draftSets.push({ weight: last.weight, reps: last.reps });
+  render();
+}
+function removeDraftSet(idx) {
+  if (state.draftSets.length <= 1) return;
+  state.draftSets.splice(idx, 1);
+  render();
+}
+function saveWorkout() {
+  const exName = state.draftExercise === '__custom__' ? state.customExercise.trim() : state.draftExercise;
+  const validSets = state.draftSets
+    .map(s => ({ weight: Number(s.weight)||0, reps: Number(s.reps)||0 }))
+    .filter(s => s.weight > 0 && s.reps > 0);
+  if (!exName || validSets.length === 0) {
+    showToast('請填寫動作名稱與有效重量/次數');
+    return;
+  }
+  const preset = PRESETS.find(p => p.name === exName);
+  const category = preset ? preset.category : '其他';
+
+  if (state.editingId) {
+    const idx = state.records.findIndex(r => r.id === state.editingId);
+    if (idx !== -1) {
+      state.records[idx] = {
+        ...state.records[idx],
+        date: state.draftDate,
+        exercise: exName,
+        category,
+        notes: state.draftNotes.trim(),
+        sets: validSets
+      };
+    }
+    state.editingId = null;
+    showToast(`已更新「${exName}」紀錄！`);
+  } else {
+    state.records.unshift({
+      id: Date.now(),
+      date: state.draftDate,
+      exercise: exName,
+      category,
+      notes: state.draftNotes.trim(),
+      sets: validSets
+    });
+    showToast(`已儲存「${exName}」紀錄！`);
+  }
+
+  saveRecords();
+  if (state.draftExercise === '__custom__') {
+    state.draftExercise = exName;
+    state.customExercise = '';
+  }
+  state.draftNotes = '';
+  render();
+}
+function deleteRecord(id) {
+  state.records = state.records.filter(r => r.id !== id);
+  saveRecords();
+  showToast('已刪除紀錄');
+  render();
+}
+
+function renderCalendarView() {
+  const y = state.calYear, m = state.calMonth;
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const workoutDates = new Set(state.records.map(r => r.date));
+  const today = todayStr();
+
+  let cells = '';
+  for (let i = 0; i < firstDay; i++) cells += '<div></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cls = [
+      'cal-cell',
+      ds === today ? 'today' : '',
+      ds === state.selectedDate ? 'selected' : '',
+      workoutDates.has(ds) ? 'has-workout' : ''
+    ].join(' ');
+    cells += `<div class="${cls}" onclick="state.selectedDate='${ds}';render()"><div class="cal-day-num">${d}</div><div class="cal-dot"></div></div>`;
+  }
+
+  const dayRecs = state.records.filter(r => r.date === state.selectedDate);
+  const totalSets = dayRecs.reduce((s, r) => s + r.sets.length, 0);
+  const totalVol = dayRecs.reduce((s, r) => s + recordVolume(r), 0);
+
+  return `
+    <header>
+      <h1>訓練日曆</h1>
+      <button class="header-btn" onclick="goToday()">今天</button>
+    </header>
+    <div class="card">
+      <div class="cal-nav">
+        <button onclick="shiftMonth(-1)">‹</button>
+        <strong>${y}年 ${m+1}月</strong>
+        <button onclick="shiftMonth(1)">›</button>
+      </div>
+      <div class="cal-grid">
+        ${['日','一','二','三','四','五','六'].map(w => `<div class="cal-weekday">${w}</div>`).join('')}
+        ${cells}
+      </div>
+    </div>
+
+    <div class="row" style="margin: 8px 4px 12px">
+      <strong style="font-size:18px">${state.selectedDate}</strong>
+      <button class="header-btn" onclick="state.editingId=null;state.draftDate=state.selectedDate;switchTab('log')">＋ 新增當日訓練</button>
+    </div>
+
+    ${dayRecs.length === 0 ? `<div class="card empty">這天沒有訓練紀錄</div>` : `
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">動作數</div><div class="stat-val">${dayRecs.length}</div></div>
+        <div class="stat-box"><div class="stat-label">總組數</div><div class="stat-val">${totalSets} 組</div></div>
+        <div class="stat-box"><div class="stat-label">總容量</div><div class="stat-val">${fmtNum(totalVol)} kg</div></div>
+      </div>
+      ${dayRecs.map(r => `
+        <div class="card">
+          <div class="row" style="margin-bottom:6px">
+            <div>
+              <strong style="font-size:16px">${r.exercise}</strong>
+              <span class="badge" style="margin-left:6px">${r.category}</span>
+            </div>
+            <strong style="color:var(--accent)">${fmtNum(recordVolume(r))} kg</strong>
+          </div>
+          <div style="font-size:12px;color:var(--sub);margin-bottom:8px">
+            共 ${r.sets.length} 組 · 最高負重 ${fmtNum(recordMaxWeight(r))} kg
+          </div>
+          ${r.sets.map((s, i) => `
+            <div class="set-line">
+              <span style="color:var(--sub)">第 ${i+1} 組</span>
+              <strong>${fmtNum(s.weight)} kg × ${s.reps} 下</strong>
+              <span style="color:var(--sub)">${fmtNum(s.weight * s.reps)} kg</span>
+            </div>
+          `).join('')}
+          ${r.notes ? `<div style="font-size:12px;color:var(--sub);margin-top:8px">備註：${r.notes}</div>` : ''}
+          <div class="action-links">
+            <button class="link-btn" style="color:var(--accent)" onclick="startEdit(${r.id})">編輯</button>
+            <button class="link-btn" style="color:var(--danger)" onclick="deleteRecord(${r.id})">刪除</button>
+          </div>
+        </div>
+      `).join('')}
+    `}
+  `;
+}
+
+function shiftMonth(delta) {
+  state.calMonth += delta;
+  if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+  if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+  render();
+}
+function goToday() {
+  const now = new Date();
+  state.calYear = now.getFullYear();
+  state.calMonth = now.getMonth();
+  state.selectedDate = todayStr();
+  render();
+}
+
+function setMuscleQuickRange(key) {
+  state.muscleQuick = key;
+  state.selectedMuscle = null;
+  const today = todayStr();
+  if (key === 'month') {
+    state.muscleStart = monthStartStr();
+    state.muscleEnd = today;
+  } else if (key === '14d') {
+    state.muscleStart = offsetDateStr(13);
+    state.muscleEnd = today;
+  } else if (key === '30d') {
+    state.muscleStart = offsetDateStr(29);
+    state.muscleEnd = today;
+  } else if (key === 'all') {
+    const dates = state.records.map(r => r.date).sort();
+    state.muscleStart = dates[0] || monthStartStr();
+    state.muscleEnd = dates[dates.length - 1] || today;
+  }
+  render();
+}
+
+function muscleColor(pct) {
+  if (pct <= 0) return 'var(--border)';
+  if (pct < 12) return 'rgba(88, 86, 214, 0.30)';
+  if (pct < 24) return 'rgba(88, 86, 214, 0.58)';
+  if (pct < 36) return '#5856d6';
+  return '#ff7a30';
+}
+
+function renderMuscleMapCard() {
+  const filtered = state.records.filter(r => r.date >= state.muscleStart && r.date <= state.muscleEnd);
+  const groups = ['胸部', '背部', '肩部', '手臂', '腿部', '核心', '其他'];
+  const stats = {};
+  groups.forEach(g => { stats[g] = { name: g, sets: 0, volume: 0, exercises: new Set() }; });
+
+  filtered.forEach(r => {
+    const cat = groups.includes(r.category) ? r.category : '其他';
+    stats[cat].sets += r.sets.length;
+    stats[cat].volume += recordVolume(r);
+    stats[cat].exercises.add(r.exercise);
+  });
+
+  const metric = state.muscleMetric;
+  const totalValue = groups.reduce((sum, g) => sum + stats[g][metric], 0);
+  const pctOf = (g) => totalValue > 0 ? (stats[g][metric] / totalValue) * 100 : 0;
+  const fillOf = (g) => muscleColor(pctOf(g));
+  const activeCls = (g) => state.selectedMuscle === g ? 'active-part' : '';
+
+  const trainedList = groups
+    .map(g => ({ ...stats[g], pct: pctOf(g) }))
+    .filter(item => item.sets > 0)
+    .sort((a, b) => b.pct - a.pct);
+
+  const selectedInfo = state.selectedMuscle ? stats[state.selectedMuscle] : null;
+  const selectedPct = state.selectedMuscle ? pctOf(state.selectedMuscle) : 0;
+
+  const frontSVG = `
+    <svg class="muscle-svg" viewBox="0 0 180 340" aria-label="正面肌肉圖">
+      <ellipse cx="90" cy="28" rx="17" ry="21" fill="var(--border)"/>
+      <rect x="81" y="46" width="18" height="14" rx="6" fill="var(--border)"/>
+      <g class="muscle-part ${activeCls('胸部')}" fill="${fillOf('胸部')}" onclick="state.selectedMuscle='胸部';render()">
+        <path d="M58 64 Q74 59 88 66 L88 103 Q69 107 55 96 Q51 80 58 64 Z"/>
+        <path d="M122 64 Q106 59 92 66 L92 103 Q111 107 125 96 Q129 80 122 64 Z"/>
+      </g>
+      <g class="muscle-part ${activeCls('肩部')}" fill="${fillOf('肩部')}" onclick="state.selectedMuscle='肩部';render()">
+        <path d="M57 62 Q40 62 36 81 Q35 94 46 98 Q53 84 57 62 Z"/>
+        <path d="M123 62 Q140 62 144 81 Q145 94 134 98 Q127 84 123 62 Z"/>
+      </g>
+      <g class="muscle-part ${activeCls('手臂')}" fill="${fillOf('手臂')}" onclick="state.selectedMuscle='手臂';render()">
+        <path d="M36 96 L48 99 L45 141 L32 138 Q30 116 36 96 Z"/>
+        <path d="M31 141 L44 144 L38 186 L28 183 Q27 160 31 141 Z"/>
+        <path d="M144 96 L132 99 L135 141 L148 138 Q150 116 144 96 Z"/>
+        <path d="M149 141 L136 144 L142 186 L152 183 Q153 160 149 141 Z"/>
+      </g>
+      <g class="muscle-part ${activeCls('核心')}" fill="${fillOf('核心')}" onclick="state.selectedMuscle='核心';render()">
+        <rect x="68" y="107" width="20" height="18" rx="4"/>
+        <rect x="92" y="107" width="20" height="18" rx="4"/>
+        <rect x="68" y="128" width="20" height="18" rx="4"/>
+        <rect x="92" y="128" width="20" height="18" rx="4"/>
+        <rect x="70" y="149" width="18" height="19" rx="5"/>
+        <rect x="92" y="149" width="18" height="19" rx="5"/>
+      </g>
+      <g class="muscle-part ${activeCls('腿部')}" fill="${fillOf('腿部')}" onclick="state.selectedMuscle='腿部';render()">
+        <path d="M57 171 Q73 168 87 178 L84 248 L60 248 Q51 208 57 171 Z"/>
+        <path d="M123 171 Q107 168 93 178 L96 248 L120 248 Q129 208 123 171 Z"/>
+        <path d="M61 255 L82 255 L78 320 L65 320 Q57 288 61 255 Z"/>
+        <path d="M119 255 L98 255 L102 320 L115 320 Q123 288 119 255 Z"/>
+      </g>
+    </svg>
+  `;
+
+  const backSVG = `
+    <svg class="muscle-svg" viewBox="0 0 180 340" aria-label="背面肌肉圖">
+      <ellipse cx="90" cy="28" rx="17" ry="21" fill="var(--border)"/>
+      <rect x="81" y="46" width="18" height="14" rx="6" fill="var(--border)"/>
+      <g class="muscle-part ${activeCls('背部')}" fill="${fillOf('背部')}" onclick="state.selectedMuscle='背部';render()">
+        <path d="M68 58 L112 58 L104 79 L76 79 Z"/>
+        <path d="M54 68 L88 80 L88 134 L63 130 Q52 98 54 68 Z"/>
+        <path d="M126 68 L92 80 L92 134 L117 130 Q128 98 126 68 Z"/>
+        <rect x="67" y="136" width="46" height="28" rx="7"/>
+      </g>
+      <g class="muscle-part ${activeCls('肩部')}" fill="${fillOf('肩部')}" onclick="state.selectedMuscle='肩部';render()">
+        <path d="M55 63 Q39 63 36 82 Q35 94 46 98 Q53 84 55 63 Z"/>
+        <path d="M125 63 Q141 63 144 82 Q145 94 134 98 Q127 84 125 63 Z"/>
+      </g>
+      <g class="muscle-part ${activeCls('手臂')}" fill="${fillOf('手臂')}" onclick="state.selectedMuscle='手臂';render()">
+        <path d="M36 96 L48 99 L45 141 L32 138 Q30 116 36 96 Z"/>
+        <path d="M31 141 L44 144 L38 186 L28 183 Q27 160 31 141 Z"/>
+        <path d="M144 96 L132 99 L135 141 L148 138 Q150 116 144 96 Z"/>
+        <path d="M149 141 L136 144 L142 186 L152 183 Q153 160 149 141 Z"/>
+      </g>
+      <g class="muscle-part ${activeCls('腿部')}" fill="${fillOf('腿部')}" onclick="state.selectedMuscle='腿部';render()">
+        <path d="M58 167 L88 167 L88 202 Q67 207 55 190 Z"/>
+        <path d="M122 167 L92 167 L92 202 Q113 207 125 190 Z"/>
+        <path d="M57 204 L87 204 L84 248 L60 248 Z"/>
+        <path d="M123 204 L93 204 L96 248 L120 248 Z"/>
+        <path d="M61 255 L82 255 L78 320 L65 320 Q57 288 61 255 Z"/>
+        <path d="M119 255 L98 255 L102 320 L115 320 Q123 288 119 255 Z"/>
+      </g>
+    </svg>
+  `;
+
+  return `
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <div>
+          <strong>全身肌肉訓練分布</strong>
+          <div style="font-size:11px;color:var(--sub)">區間內各部位訓練比例</div>
+        </div>
+        <div class="metric-toggle">
+          <button class="${metric==='sets'?'active':''}" onclick="state.muscleMetric='sets';render()">按組數</button>
+          <button class="${metric==='volume'?'active':''}" onclick="state.muscleMetric='volume';render()">按容量</button>
+        </div>
+      </div>
+
+      <div class="quick-chips">
+        ${[['month','本月'],['14d','近14天'],['30d','近30天'],['all','全部']].map(([k,label]) =>
+          `<button class="chip-btn ${state.muscleQuick===k?'active':''}" onclick="setMuscleQuickRange('${k}')">${label}</button>`
+        ).join('')}
+      </div>
+
+      <div class="date-range-row">
+        <input type="date" value="${state.muscleStart}" onchange="state.muscleStart=this.value;state.muscleQuick='custom';state.selectedMuscle=null;render()">
+        <span style="font-size:12px;color:var(--sub)">至</span>
+        <input type="date" value="${state.muscleEnd}" onchange="state.muscleEnd=this.value;state.muscleQuick='custom';state.selectedMuscle=null;render()">
+      </div>
+
+      <div class="muscle-figures">
+        <div class="muscle-figure-box">${frontSVG}<div class="muscle-figure-label">正面</div></div>
+        <div class="muscle-figure-box">${backSVG}<div class="muscle-figure-label">背面</div></div>
+      </div>
+
+      <div class="muscle-legend">
+        <span><i class="legend-dot" style="background:var(--border)"></i>未練</span>
+        <span><i class="legend-dot" style="background:rgba(88,86,214,0.30)"></i>&lt;12%</span>
+        <span><i class="legend-dot" style="background:rgba(88,86,214,0.58)"></i>12–24%</span>
+        <span><i class="legend-dot" style="background:#5856d6"></i>24–36%</span>
+        <span><i class="legend-dot" style="background:#ff7a30"></i>36%+</span>
+      </div>
+
+      ${selectedInfo ? `
+        <div style="background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px">
+          <div class="row">
+            <strong>${selectedInfo.name}</strong>
+            <strong style="color:var(--accent)">${selectedPct.toFixed(1)}%</strong>
+          </div>
+          <div style="font-size:12px;color:var(--sub);margin-top:3px">
+            ${selectedInfo.sets} 組 · 總容量 ${fmtNum(selectedInfo.volume)} kg
+            ${selectedInfo.exercises.size ? ` · 動作：${[...selectedInfo.exercises].join('、')}` : '（此區間未訓練）'}
+          </div>
+        </div>
+      ` : ''}
+
+      ${trainedList.length === 0 ? `<div class="empty" style="padding:16px 8px">此日期區間內沒有訓練紀錄</div>` : `
+        <div>
+          ${trainedList.map(item => `
+            <div class="muscle-bar-row ${state.selectedMuscle===item.name?'selected-row':''}" onclick="state.selectedMuscle='${item.name}';render()">
+              <div class="row" style="font-size:13px">
+                <div><strong>${item.name}</strong> <span style="font-size:11px;color:var(--sub)">${item.sets} 組 · ${fmtNum(item.volume)} kg</span></div>
+                <strong style="color:${item.pct>=36?'#ff7a30':'var(--accent)'}">${item.pct.toFixed(1)}%</strong>
+              </div>
+              <div class="muscle-bar-track">
+                <div class="muscle-bar-fill" style="width:${Math.min(100, item.pct).toFixed(1)}%;background:${muscleColor(item.pct)}"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function renderProgressView() {
+  const exercises = [...new Set(state.records.map(r => r.exercise))].sort();
+  if (exercises.length === 0) {
+    return `<header><h1>漸進負荷趨勢</h1></header><div class="card empty">尚無訓練紀錄</div>`;
+  }
+  if (!exercises.includes(state.chartExercise)) {
+    state.chartExercise = exercises.includes('深蹲') ? '深蹲' : exercises[0];
+  }
+
+  let cutoff = null;
+  if (state.chartRange !== 'all') {
+    const d = new Date();
+    const months = state.chartRange === '1m' ? 1 : (state.chartRange === '3m' ? 3 : 6);
+    d.setMonth(d.getMonth() - months);
+    cutoff = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  const byDate = {};
+  state.records
+    .filter(r => r.exercise === state.chartExercise && (!cutoff || r.date >= cutoff))
+    .forEach(r => {
+      if (!byDate[r.date]) byDate[r.date] = { date: r.date, volume: 0, maxWeight: 0, sets: 0 };
+      byDate[r.date].volume += recordVolume(r);
+      byDate[r.date].maxWeight = Math.max(byDate[r.date].maxWeight, recordMaxWeight(r));
+      byDate[r.date].sets += r.sets.length;
+    });
+
+  const points = Object.values(byDate).sort((a, b) => a.date.localeCompare(b.date));
+  const bestVol = points.length ? Math.max(...points.map(p => p.volume)) : 0;
+  const bestW = points.length ? Math.max(...points.map(p => p.maxWeight)) : 0;
+  let growth = '--';
+  if (points.length >= 2 && points[0].volume > 0) {
+    const pct = ((points[points.length-1].volume - points[0].volume) / points[0].volume) * 100;
+    growth = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%';
+  }
+
+  const selectedPt = (state.selectedChartIdx !== null && points[state.selectedChartIdx]) ? points[state.selectedChartIdx] : null;
+
+  return `
+    <header><h1>漸進負荷趨勢</h1></header>
+    ${renderMuscleMapCard()}
+    <div class="card">
+      <div class="row">
+        <div>
+          <div style="font-size:12px;color:var(--sub)">選擇分析動作</div>
+          <strong style="font-size:20px">${state.chartExercise}</strong>
+        </div>
+        <select onchange="state.chartExercise=this.value;state.selectedChartIdx=null;render()">
+          ${exercises.map(ex => `<option value="${ex}" ${state.chartExercise===ex?'selected':''}>${ex}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+
+    <div class="seg">
+      ${[['1m','1個月'],['3m','3個月'],['6m','6個月'],['all','全部']].map(([k,label]) =>
+        `<button class="${state.chartRange===k?'active':''}" onclick="state.chartRange='${k}';state.selectedChartIdx=null;render()">${label}</button>`
+      ).join('')}
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:8px">
+        <div>
+          <strong>${state.chartExercise} · 容量趨勢</strong>
+          <div style="font-size:11px;color:var(--sub)">X 軸：日期 ｜ Y 軸：總容量 (kg)</div>
+        </div>
+        ${selectedPt ? `
+          <div style="text-align:right">
+            <div style="font-size:11px;color:var(--sub)">${selectedPt.date.slice(5)}</div>
+            <strong style="color:var(--accent)">${fmtNum(selectedPt.volume)} kg</strong>
+          </div>
+        ` : ''}
+      </div>
+      <div class="chart-wrap">${renderSVGChart(points)}</div>
+      <div style="font-size:11px;color:var(--sub);margin-top:6px">
+        ${selectedPt
+          ? `${selectedPt.date} · 容量 ${fmtNum(selectedPt.volume)} kg · 最高 ${fmtNum(selectedPt.maxWeight)} kg · ${selectedPt.sets} 組`
+          : '提示：點擊圖表上的圓點可查看該日詳細數據'}
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-label">最高容量 PR</div><div class="stat-val">${fmtNum(bestVol)} kg</div></div>
+      <div class="stat-box"><div class="stat-label">最高負重</div><div class="stat-val">${fmtNum(bestW)} kg</div></div>
+      <div class="stat-box"><div class="stat-label">區間成長</div><div class="stat-val">${growth}</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">歷史訓練紀錄</div>
+      ${points.slice().reverse().map(p => `
+        <div class="set-line">
+          <div>
+            <strong>${p.date}</strong>
+            <div style="font-size:12px;color:var(--sub)">${p.sets} 組 · 最高 ${fmtNum(p.maxWeight)} kg</div>
+          </div>
+          <strong style="color:var(--accent)">${fmtNum(p.volume)} kg</strong>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderSVGChart(points) {
+  if (points.length === 0) return '<div class="empty">此範圍內無資料</div>';
+  const W = 360, H = 210, padL = 46, padR = 16, padT = 18, padB = 30;
+  const maxY = Math.max(...points.map(p => p.volume)) * 1.15 || 100;
+  const minY = Math.min(...points.map(p => p.volume)) * 0.8;
+  const spanY = (maxY - minY) || 1;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const coords = points.map((p, i) => {
+    const x = points.length === 1 ? padL + plotW / 2 : padL + (i / (points.length - 1)) * plotW;
+    const y = padT + plotH - ((p.volume - minY) / spanY) * plotH;
+    return { x, y, ...p, idx: i };
+  });
+
+  const linePath = coords.map((c, i) => `${i===0?'M':'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+  const areaPath = `${linePath} L ${coords[coords.length-1].x.toFixed(1)} ${padT+plotH} L ${coords[0].x.toFixed(1)} ${padT+plotH} Z`;
+
+  const yTicks = [0, 0.5, 1].map(t => {
+    const val = minY + t * spanY;
+    const y = padT + plotH - t * plotH;
+    return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3"/>
+            <text x="${padL-6}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--sub)">${Math.round(val)}</text>`;
+  }).join('');
+
+  const xLabels = coords.map((c, i) => {
+    if (coords.length > 6 && i % Math.ceil(coords.length / 5) !== 0 && i !== coords.length - 1) return '';
+    return `<text x="${c.x}" y="${H-8}" text-anchor="middle" font-size="10" fill="var(--sub)">${c.date.slice(5).replace('-','/')}</text>`;
+  }).join('');
+
+  const dots = coords.map(c => `
+    <circle cx="${c.x}" cy="${c.y}" r="${state.selectedChartIdx===c.idx ? 8 : 5.5}" fill="var(--accent)" stroke="var(--card)" stroke-width="2"
+            style="cursor:pointer" onclick="state.selectedChartIdx=${c.idx};render()"/>
+  `).join('');
+
+  return `
+    <svg class="chart" viewBox="0 0 ${W} ${H}">
+      <defs>
+        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.30"/>
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>
+      ${yTicks}
+      ${coords.length > 1 ? `<path d="${areaPath}" fill="url(#areaGrad)"/>` : ''}
+      ${coords.length > 1 ? `<path d="${linePath}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+      ${xLabels}
+      ${dots}
+    </svg>
+  `;
+}
+
+render();
+</script>
+</body>
+</html>
